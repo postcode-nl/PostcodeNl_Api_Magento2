@@ -51,7 +51,7 @@ class UpdateApiStatusConfig implements DataPatchInterface
      */
     public function getAliases(): array
     {
-        return [str_replace('PostcodeEu\\AddressValidation', 'Flekto\\Postcode', self::class)];
+        return ['Flekto\Postcode\Setup\Patch\Data\UpdateApiStatusConfig'];
     }
 
     /**
