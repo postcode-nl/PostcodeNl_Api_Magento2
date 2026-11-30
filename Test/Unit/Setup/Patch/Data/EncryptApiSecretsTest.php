@@ -6,6 +6,7 @@ use Magento\Config\Model\ResourceModel\Config;
 use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\Framework\DB\Select;
 use Magento\Framework\Encryption\EncryptorInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use PostcodeEu\AddressValidation\Helper\StoreConfigHelper;
@@ -38,7 +39,8 @@ class EncryptApiSecretsTest extends TestCase
     }
 
     #[Test]
-    public function already_encrypted_value_rows_are_skipped(): void
+    #[DataProvider('encryptedValueProvider')]
+    public function already_encrypted_value_rows_are_skipped(string $value): void
     {
         $encryptor = $this->createMock(EncryptorInterface::class);
         $encryptor->expects($this->never())->method('encrypt');
@@ -51,11 +53,24 @@ class EncryptApiSecretsTest extends TestCase
                 'scope' => 'stores',
                 'scope_id' => 1,
                 'path' => StoreConfigHelper::PATH['api_secret'],
-                'value' => '0:encryptedsecret',
+                'value' => $value,
             ],
         ]);
 
         $patch->apply();
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function encryptedValueProvider(): array
+    {
+        return [
+            'original key' => ['0:3:c2VjcmV0'],
+            'rotated key' => ['1:3:c2VjcmV0'],
+            'key rotated multiple times' => ['3:3:c2VjcmV0'],
+            'with initialization vector' => ['0:2:aXY:c2VjcmV0'],
+        ];
     }
 
     #[Test]
@@ -132,7 +147,7 @@ class EncryptApiSecretsTest extends TestCase
 
         $patch = $this->createPatch($resourceConfig, $encryptor, [
             ['scope' => 'default', 'scope_id' => 0, 'path' => $path, 'value' => ''],
-            ['scope' => 'websites', 'scope_id' => 2, 'path' => $path, 'value' => '0:already-encrypted'],
+            ['scope' => 'websites', 'scope_id' => 2, 'path' => $path, 'value' => '2:3:YWxyZWFkeQ'],
             ['scope' => 'stores', 'scope_id' => 5, 'path' => $path, 'value' => 'plain-secret'],
         ]);
 
