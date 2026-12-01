@@ -117,12 +117,12 @@ class UpdateApiStatusConfig implements DataPatchInterface
 
                     $this->_resourceConfig->saveConfig(
                         StoreConfigHelper::PATH['account_name'],
-                        $accountInfo['name'],
+                        $accountInfo['name'] ?? '',
                         $scope,
                         $scopeId
                     );
 
-                    if ($accountInfo['hasAccess']) {
+                    if ($accountInfo['hasAccess'] ?? false) {
 
                         $this->_resourceConfig->saveConfig(
                             StoreConfigHelper::PATH['account_status'],

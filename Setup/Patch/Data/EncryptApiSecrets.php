@@ -50,8 +50,8 @@ class EncryptApiSecrets implements DataPatchInterface
                 continue;
             }
 
-            // Skip if already encrypted (Magento encrypted values start with '0:')
-            if (str_starts_with($row['value'], '0:')) {
+            // Skip if already encrypted (Magento format: <keyVersion>:<cipherVersion>:<data>, any key version)
+            if (preg_match('/^\d+:\d+:/', $row['value'])) {
                 continue;
             }
 
